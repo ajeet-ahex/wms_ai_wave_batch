@@ -1,0 +1,58 @@
+<odoo>
+    <record id="view_picking_tree_wms_wave" model="ir.ui.view">
+        <field name="name">stock.picking.tree.wms.wave</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_generate_wave_from_record" type="object" string="Suggest Wave" class="btn-secondary" display="always"/>
+            </xpath>
+            <xpath expr="//field[@name='scheduled_date']" position="after">
+                <field name="x_wave_primary_zone" optional="show"/>
+                <field name="x_wave_temp_class" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_form_wms_wave" model="ir.ui.view">
+        <field name="name">stock.picking.form.wms.wave</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_generate_wave_from_record" type="object" string="Suggest Wave" class="btn-secondary"/>
+                <button name="action_open_wave_suggestions" type="object" string="Open Wave Suggestions" class="btn-secondary"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Wave Planning">
+                    <group>
+                        <group>
+                            <field name="x_wave_temp_class"/>
+                            <field name="x_wave_shipping_method"/>
+                            <field name="x_wave_order_type"/>
+                            <field name="x_wave_packaging_profile"/>
+                            <field name="x_wave_customer_sla_class"/>
+                            <field name="x_wave_hazard_category"/>
+                            <field name="x_wave_dedicated_handling_required"/>
+                            <field name="x_wave_qc_hold"/>
+                            <field name="x_wave_primary_zone" readonly="1"/>
+                            <field name="x_wave_aisle_tags" readonly="1"/>
+                            <field name="x_wave_route_key"/>
+                        </group>
+                    </group>
+                    <group string="Suggestion History">
+                        <field name="x_wave_suggestion_line_ids" readonly="1">
+                            <list default_order="priority_score desc">
+                                <field name="suggestion_id"/>
+                                <field name="priority_score"/>
+                                <field name="readiness_pct"/>
+                                <field name="selected"/>
+                                <field name="inclusion_reason"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

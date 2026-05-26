@@ -1,0 +1,149 @@
+<odoo>
+    <record id="view_wms_wave_suggestion_tree" model="ir.ui.view">
+        <field name="name">wms.wave.suggestion.list</field>
+        <field name="model">wms.wave.suggestion</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc">
+                <field name="name" string="Suggestion ID"/>
+                <field name="suggestion_type" string="Type"/>
+                <field name="total_pickings" string="Pickings"/>
+                <field name="avg_priority_score" string="Avg Priority"/>
+                <field name="avg_stock_ready_pct" string="Ready %"/>
+                <field name="estimated_pick_minutes" string="Est. Time"/>
+                <field name="efficiency_benefit_pct" string="Expected Efficiency Benefit %"/>
+                <field name="zone_summary" string="Zones"/>
+                <field name="sla_risk_level" widget="badge"/>
+                <field name="state" string="Status" widget="badge"/>
+                <button name="action_view_suggestion" type="object" string="View"/>
+                <button name="action_open_policy" type="object" string="Policy" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin"/>
+                <button name="action_edit_suggestion" type="object" string="Edit" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="state in ('rejected','created')"/>
+                <button name="action_approve" type="object" string="Accept" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="state != 'recommended'"/>
+                <button name="action_split_suggestion" type="object" string="Split" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="not can_split"/>
+                <button name="action_reject" type="object" string="Cancel" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="state in ('rejected','created')"/>
+                <button name="action_refresh_explanation" type="object" string="Explain with AI" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wms_wave_suggestion_form" model="ir.ui.view">
+        <field name="name">wms.wave.suggestion.form</field>
+        <field name="model">wms.wave.suggestion</field>
+        <field name="arch" type="xml">
+            <form string="Wave Suggestion">
+                <header>
+                    <button name="action_open_policy" type="object" string="Open Policy" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin"/>
+                    <button name="action_refresh_explanation" type="object" string="Explain with AI" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+                    <button name="action_split_suggestion" type="object" string="Split" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin,wms_ai_wave_batch.group_wms_ai_wave_supervisor" invisible="not can_split"/>
+                    <button name="action_apply_edits" type="object" string="Apply Edits" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="state in ('rejected','created')"/>
+                    <button name="action_approve" type="object" string="Accept" class="btn-primary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="state != 'recommended'"/>
+                    <button name="action_reject" type="object" string="Cancel" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="state in ('rejected','created')"/>
+                    <button name="action_create_wave" type="object" string="Create Wave" class="btn-primary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="state != 'approved' or execution_output_mode != 'wave'"/>
+                    <button name="action_create_batch" type="object" string="Create Batch" class="btn-primary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="state != 'approved' or execution_output_mode != 'batch'"/>
+                    <button name="action_open_created_batch" type="object" string="Open Batch" class="btn-secondary" invisible="not created_batch_id"/>
+                    <button name="action_recompute_suggestion" type="object" string="Recompute" class="btn-secondary" groups="wms_ai_wave_batch.group_wms_ai_wms_admin" invisible="not recompute_needed"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,recommended,approved,rejected,created"/>
+                </header>
+                <sheet>
+                    <group string="Summary Card">
+                        <group>
+                            <field name="name"/>
+                            <field name="suggestion_type"/>
+                            <field name="warehouse_id"/>
+                            <field name="policy_id"/>
+                        </group>
+                        <group>
+                            <field name="total_pickings" readonly="1"/>
+                            <field name="state" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Included Pickings">
+                        <field name="line_ids">
+                            <list editable="bottom" default_order="priority_score desc">
+                                <field name="selected" string="Include"/>
+                                <field name="picking_id"/>
+                                <field name="priority_score"/>
+                                <field name="readiness_pct"/>
+                                <field name="zone_score" string="Compatibility Score"/>
+                                <field name="dispatch_deadline"/>
+                                <field name="estimated_pick_minutes"/>
+                                <field name="inclusion_reason"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Operational Metrics">
+                        <group>
+                            <field name="total_lines" string="Estimated Lines" readonly="1"/>
+                            <field name="estimated_pick_minutes" string="Estimated Duration" readonly="1"/>
+                            <field name="efficiency_benefit_pct" string="Expected Efficiency Benefit %" readonly="1"/>
+                            <field name="zone_summary" string="Zone Spread" readonly="1"/>
+                            <field name="avg_stock_ready_pct" string="Readiness %" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="sla_risk_level" readonly="1" widget="badge"/>
+                            <field name="recommended_picker_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="AI Insight Panel">
+                        <field name="ai_summary" widget="text" readonly="1"/>
+                        <field name="efficiency_benefit_summary" widget="text" readonly="1"/>
+                        <field name="simulation_summary" widget="text" readonly="1" invisible="not simulation_summary"/>
+                    </group>
+                    <group string="Risks / Constraints">
+                        <field name="risk_summary" widget="text" readonly="1"/>
+                        <field name="constraint_summary" widget="text" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wms_wave_audit_log_tree" model="ir.ui.view">
+        <field name="name">wms.wave.audit.log.list</field>
+        <field name="model">wms.wave.audit.log</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc">
+                <field name="create_date"/>
+                <field name="create_uid"/>
+                <field name="policy_id"/>
+                <field name="reference_name"/>
+                <field name="suggestion_id"/>
+                <field name="action_type"/>
+                <field name="detail"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wms_wave_suggestion" model="ir.actions.act_window">
+        <field name="name">All Suggestions</field>
+        <field name="res_model">wms.wave.suggestion</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_wms_wave_only_suggestion" model="ir.actions.act_window">
+        <field name="name">Wave Suggestions</field>
+        <field name="res_model">wms.wave.suggestion</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('suggestion_type', '=', 'wave')]</field>
+        <field name="context">{'search_default_group_by_policy_id': 1}</field>
+    </record>
+
+    <record id="action_wms_batch_suggestion" model="ir.actions.act_window">
+        <field name="name">Batch Suggestions</field>
+        <field name="res_model">wms.wave.suggestion</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('suggestion_type', '=', 'batch')]</field>
+        <field name="context">{'search_default_group_by_policy_id': 1}</field>
+    </record>
+
+    <record id="action_wms_wave_audit_log" model="ir.actions.act_window">
+        <field name="name">Suggestion Audit Logs</field>
+        <field name="res_model">wms.wave.audit.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_wms_wave_suggestions" name="Wave Suggestions" parent="menu_wms_ai_suggestions_root"
+        action="action_wms_wave_only_suggestion" sequence="20" groups="wms_ai_wave_batch.group_wms_ai_warehouse_user,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin"/>
+    <menuitem id="menu_wms_batch_suggestions" name="Batch Suggestions" parent="menu_wms_ai_suggestions_root"
+        action="action_wms_batch_suggestion" sequence="21" groups="wms_ai_wave_batch.group_wms_ai_warehouse_user,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin"/>
+</odoo>

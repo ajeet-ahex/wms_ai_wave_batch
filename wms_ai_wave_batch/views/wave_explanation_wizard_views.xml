@@ -1,0 +1,17 @@
+<odoo>
+    <record id="view_wms_wave_explanation_wizard" model="ir.ui.view">
+        <field name="name">wms.wave.explanation.wizard.form</field>
+        <field name="model">wms.wave.explanation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="AI Explanation">
+                <group>
+                    <field name="suggestion_id" readonly="1"/>
+                    <field name="explanation" widget="text" readonly="1"/>
+                </group>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+<odoo>
+    <record id="view_sale_order_form_wms_wave" model="ir.ui.view">
+        <field name="name">sale.order.form.wms.wave</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sale_shipping']" position="replace">
+                <group name="sale_shipping" string="Delivery">
+                    <group>
+                        <field name="warehouse_id" options="{'no_create': True}" force_save="1" readonly="state == 'sale'"/>
+                        <field name="incoterm" options="{'no_open': True, 'no_create': True}"/>
+                        <field name="incoterm_location"/>
+                        <field name="picking_policy" required="True" readonly="state not in ['draft', 'sent']"/>
+                        <field name="x_wave_carrier_type"/>
+                        <field name="commitment_date" string="Dispatch Time" readonly="state == 'cancel' or locked"/>
+                        <field name="expected_date" readonly="1" invisible="not expected_date" string="Expected"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

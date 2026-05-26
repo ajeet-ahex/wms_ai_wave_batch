@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_picking_batch_tree_inherit_warehouse" model="ir.ui.view">
+        <field name="name">stock.picking.batch.list.warehouse</field>
+        <field name="model">stock.picking.batch</field>
+        <field name="inherit_id" ref="stock_picking_batch.stock_picking_batch_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='picking_type_id']" position="after">
+                <field name="warehouse_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_stock_picking_batch_search_inherit_warehouse" model="ir.ui.view">
+        <field name="name">stock.picking.batch.filter.warehouse</field>
+        <field name="model">stock.picking.batch</field>
+        <field name="inherit_id" ref="stock_picking_batch.stock_picking_batch_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="warehouse_id"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="Warehouse" name="group_by_warehouse" context="{'group_by': 'warehouse_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_warehouse_batch_list" model="ir.actions.act_window">
+        <field name="name">Warehouse Batch List</field>
+        <field name="res_model">stock.picking.batch</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('is_wave', '=', False)]</field>
+        <field name="context">{'search_default_group_by_warehouse': 1}</field>
+        <field name="search_view_id" ref="view_stock_picking_batch_search_inherit_warehouse"/>
+    </record>
+
+    <menuitem id="menu_wms_ai_warehouse_batch_list_ops"
+              name="Warehouse Batch List"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_warehouse_batch_list"
+              sequence="29"/>
+</odoo>

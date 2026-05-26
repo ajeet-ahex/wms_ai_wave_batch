@@ -1,0 +1,48 @@
+<odoo>
+    <record id="view_wms_ai_prompt_template_tree" model="ir.ui.view">
+        <field name="name">wms.ai.prompt.template.list</field>
+        <field name="model">wms.ai.prompt.template</field>
+        <field name="arch" type="xml">
+            <list default_order="template_type, name">
+                <field name="name"/>
+                <field name="template_type"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wms_ai_prompt_template_form" model="ir.ui.view">
+        <field name="name">wms.ai.prompt.template.form</field>
+        <field name="model">wms.ai.prompt.template</field>
+        <field name="arch" type="xml">
+            <form string="AI Prompt Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="template_type"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Prompt Template">
+                        <field name="prompt_text" widget="text"/>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" widget="text"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wms_ai_prompt_template" model="ir.actions.act_window">
+        <field name="name">Prompt Templates</field>
+        <field name="res_model">wms.ai.prompt.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_wms_ai_prompt_templates" name="Prompt Templates"
+        parent="wms_ai_wave_batch.menu_wms_ai_governance_ops_root"
+        action="action_wms_ai_prompt_template" sequence="10"
+        groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+</odoo>

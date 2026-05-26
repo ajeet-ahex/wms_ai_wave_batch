@@ -1,0 +1,33 @@
+# Module manifest for the WMS AI wave/batch addon.
+# The manifest only declares metadata, dependencies, and load order.
+{
+    "name": "WMS AI Wave & Batch Suggestion Agent",
+    "version": "19.0.1.0.0",
+    "category": "Inventory",
+    "summary": "Explainable wave and batch picking suggestions powered by Agent 1 priority scores",
+    "depends": ["stock", "sale_stock", "delivery", "stock_picking_batch", "odoo_picking_priority"],
+    "data": [
+        "security/wms_ai_security.xml",
+        "security/ir.model.access.csv",
+        "views/wave_policy_views.xml",
+        "views/wave_policy_alternate_wizard_views.xml",
+        "views/wave_suggestion_views.xml",
+        "views/wave_execution_views.xml",
+        "views/wave_exception_views.xml",
+        "views/wave_alternate_request_wizard_views.xml",
+        "views/wave_explanation_wizard_views.xml",
+        "views/prompt_template_views.xml",
+        "views/product_template_views.xml",
+        "views/sale_order_views.xml",
+        "views/stock_picking_batch_ai_views.xml",
+        "views/stock_picking_batch_warehouse_views.xml",
+        "views/stock_picking_views.xml",
+        "views/res_users_views.xml",
+        "views/res_users_role_wizard_views.xml",
+        "data/ir_cron.xml",
+    ],
+    "post_init_hook": "post_init_sync_role_groups",
+    "installable": True,
+    "application": False,
+    "license": "LGPL-3",
+}

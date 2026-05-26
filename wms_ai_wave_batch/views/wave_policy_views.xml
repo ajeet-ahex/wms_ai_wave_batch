@@ -1,0 +1,219 @@
+<odoo>
+    <record id="view_wms_wave_policy_tree" model="ir.ui.view">
+        <field name="name">wms.wave.policy.list</field>
+        <field name="model">wms.wave.policy</field>
+        <field name="arch" type="xml">
+            <list default_order="active desc, sequence asc, id desc">
+                <field name="sequence"/>
+                <field name="name"/>
+                <field name="policy_mode"/>
+                <field name="warehouse_id"/>
+                <field name="min_stock_ready_pct"/>
+                <field name="max_wave_orders"/>
+                <field name="approval_status"/>
+                <field name="auto_generate_enabled"/>
+                <field name="last_generated_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wms_wave_policy_form" model="ir.ui.view">
+        <field name="name">wms.wave.policy.form</field>
+        <field name="model">wms.wave.policy</field>
+        <field name="arch" type="xml">
+            <form string="Wave Policy">
+                <header>
+                    <button name="action_generate_policy_preview" type="object" string="Preview Prompt Policy" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+                    <button name="action_open_alternate_request_wizard" type="object" string="Ask AI" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+                    <button name="action_apply_prompt_policy" type="object" string="Apply Prompt Policy" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="not ai_json_config"/>
+                    <button name="action_approve_policy" type="object" string="Approve Policy" class="btn-primary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="approval_status == 'approved'"/>
+                    <button name="action_generate_wave_suggestions" type="object" string="Generate Wave Suggestions" class="btn-primary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="approval_status != 'approved' or policy_mode != 'wave'"/>
+                    <button name="action_generate_batch_suggestions" type="object" string="Generate Batch Suggestions" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="approval_status != 'approved' or policy_mode != 'batch'"/>
+                    <button name="action_open_auto_generate_cron" type="object" string="Auto Generate Cron" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+                    <button name="action_debug_candidate_pool" type="object" string="Check Candidate Pool" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="approval_status != 'approved'"/>
+                    <button name="action_recompute_wave_suggestions" type="object" string="Recompute Waves" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="approval_status != 'approved' or not recompute_needed or policy_mode != 'wave'"/>
+                    <button name="action_recompute_batch_suggestions" type="object" string="Recompute Batches" class="btn-secondary" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin" invisible="approval_status != 'approved' or not recompute_needed or policy_mode != 'batch'"/>
+                    <button name="action_open_wave_suggestions" type="object" string="Open Wave Suggestions" class="btn-secondary" invisible="suggestion_count == 0 or policy_mode != 'wave'"/>
+                    <button name="action_open_batch_suggestions" type="object" string="Open Batch Suggestions" class="btn-secondary" invisible="suggestion_count == 0 or policy_mode != 'batch'"/>
+                    <field name="approval_status" widget="statusbar" statusbar_visible="draft,approved,archived"/>
+                </header>
+                <sheet>
+                    <group string="Policy Setup">
+                        <group>
+                            <field name="name"/>
+                            <field name="policy_mode"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="warehouse_id"/>
+                            <field name="execution_output_mode"/>
+                            <field name="auto_create_execution_on_approval"/>
+                        </group>
+                        <group>
+                            <field name="max_wave_orders"/>
+                            <field name="max_wave_lines"/>
+                            <field name="min_stock_ready_pct"/>
+                            <field name="dispatch_window_tolerance_hours"/>
+                            <field name="max_picker_minutes"/>
+                            <field name="max_picker_count"/>
+                            <field name="max_zone_count"/>
+                        </group>
+                    </group>
+                    <group string="Grouping Rules">
+                        <group>
+                            <field name="allow_partial_ready"/>
+                            <field name="group_by_carrier"/>
+                            <field name="group_by_route"/>
+                            <field name="group_by_shipping_method"/>
+                            <field name="group_by_order_type"/>
+                            <field name="block_hazard_mismatch"/>
+                            <field name="exclude_qc_hold"/>
+                        </group>
+                        <group>
+                            <field name="group_by_temp_class"/>
+                            <field name="group_by_zone_preference"/>
+                            <field name="group_by_packaging"/>
+                            <field name="group_by_customer_sla"/>
+                            <field name="enforce_dedicated_handling"/>
+                            <field name="include_after_replenishment"/>
+                            <field name="auto_generate_enabled"/>
+                            <field name="auto_generate_type" invisible="not auto_generate_enabled"/>
+                        </group>
+                    </group>
+                    <group string="Scoring Factors">
+                        <group>
+                            <field name="priority_weight"/>
+                            <field name="zone_proximity_weight"/>
+                            <field name="dispatch_window_weight"/>
+                            <field name="carrier_route_weight"/>
+                        </group>
+                        <group>
+                            <field name="sku_affinity_weight"/>
+                            <field name="complexity_weight"/>
+                            <field name="stock_readiness_weight"/>
+                        </group>
+                    </group>
+                    <group string="Estimation Settings">
+                        <group>
+                            <field name="avg_seconds_per_line"/>
+                            <field name="avg_zone_switch_penalty"/>
+                        </group>
+                        <group>
+                            <field name="base_pick_overhead_minutes"/>
+                            <field name="partial_stock_penalty_minutes"/>
+                        </group>
+                    </group>
+                    <group string="Natural Language Policy Builder">
+                        <field name="prompt_text" widget="text"
+                            placeholder="Example: Create fast-lane waves for same-day marketplace orders with nearby bins. Do not mix frozen with ambient."/>
+                    </group>
+                    <group string="Understood Changes" invisible="not prompt_understood_changes_html">
+                        <field name="prompt_understood_changes_html" widget="html" readonly="1" nolabel="1"/>
+                    </group>
+                    <group string="Unsupported Request Parts" invisible="not prompt_unsupported_feedback_html">
+                        <field name="prompt_unsupported_feedback_html" widget="html" readonly="1" nolabel="1"/>
+                    </group>
+                    <group string="Generated Policy JSON" invisible="not ai_json_config">
+                        <field name="ai_json_config" widget="text" readonly="1"/>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" widget="text"/>
+                    </group>
+                    <group string="Last Simulation" invisible="not last_simulation_summary">
+                        <field name="last_simulation_summary" readonly="1" widget="text"/>
+                        <field name="last_simulation_json" readonly="1" widget="text"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wms_wave_policy" model="ir.actions.act_window">
+        <field name="name">Wave Policies</field>
+        <field name="res_model">wms.wave.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('policy_mode', '=', 'wave')]</field>
+        <field name="context">{'default_policy_mode': 'wave', 'default_auto_generate_type': 'wave'}</field>
+    </record>
+
+    <record id="action_wms_batch_policy" model="ir.actions.act_window">
+        <field name="name">Batch Policies</field>
+        <field name="res_model">wms.wave.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('policy_mode', '=', 'batch')]</field>
+        <field name="context">{'default_policy_mode': 'batch', 'default_auto_generate_type': 'batch', 'default_execution_output_mode': 'batch'}</field>
+    </record>
+
+    <record id="action_wms_wave_policy_what_if" model="ir.actions.act_window">
+        <field name="name">Wave What-If Simulation</field>
+        <field name="res_model">wms.wave.policy.alternate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="wms_ai_wave_batch.view_wms_wave_policy_alternate_wizard"/>
+        <field name="target">new</field>
+        <field name="context">{'default_policy_mode': 'wave'}</field>
+    </record>
+
+    <record id="action_wms_batch_policy_what_if" model="ir.actions.act_window">
+        <field name="name">Batch What-If Simulation</field>
+        <field name="res_model">wms.wave.policy.alternate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="wms_ai_wave_batch.view_wms_wave_policy_alternate_wizard"/>
+        <field name="target">new</field>
+        <field name="context">{'default_policy_mode': 'batch'}</field>
+    </record>
+
+    <record id="action_wms_ai_priority_queue" model="ir.actions.act_window">
+        <field name="name">Picking Priorities</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'not in', ['done', 'cancel'])]</field>
+    </record>
+
+    <record id="action_wms_ai_wave_auto_generate_cron" model="ir.actions.act_window">
+        <field name="name">Wave Auto Generate Cron</field>
+        <field name="res_model">ir.cron</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('name', '=', 'WMS Wave Auto Generate Suggestions')]</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_wms_ai_batch_auto_generate_cron" model="ir.actions.act_window">
+        <field name="name">Batch Auto Generate Cron</field>
+        <field name="res_model">ir.cron</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('name', '=', 'WMS Batch Auto Generate Suggestions')]</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_wms_ai_suggestions_root" name="AI Suggestions" parent="stock.menu_stock_warehouse_mgmt" sequence="40" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_warehouse_user,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin"/>
+    <menuitem id="menu_wms_ai_priority_shortcut" name="Picking Priorities" parent="menu_wms_ai_suggestions_root"
+        action="action_wms_ai_priority_queue" sequence="5" groups="wms_ai_wave_batch.group_wms_ai_warehouse_user,wms_ai_wave_batch.group_wms_ai_wms_admin"/>
+    <menuitem id="menu_wms_ai_governance_ops_root" name="AI Governance" parent="menu_wms_ai_suggestions_root" sequence="34" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_governance_admin,wms_ai_wave_batch.group_wms_ai_wms_admin"/>
+
+    <menuitem id="menu_wms_ai_config_root" name="AI Suggestions" parent="stock.menu_stock_config_settings" sequence="60" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_wave_config_root" name="Wave Suggestion" parent="menu_wms_ai_config_root" sequence="10" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_batch_config_root" name="Batch Suggestion" parent="menu_wms_ai_config_root" sequence="20" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_ai_governance_root" name="AI Governance" parent="menu_wms_ai_config_root" sequence="30" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+
+    <menuitem id="menu_wms_wave_suggestion_policy" name="Policies" parent="menu_wms_wave_config_root"
+        action="action_wms_wave_policy" sequence="10" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_wave_auto_generate_cron" name="Wave Auto Generate Cron" parent="menu_wms_wave_config_root"
+        action="action_wms_ai_wave_auto_generate_cron" sequence="15" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_wave_what_if" name="What-If Simulation" parent="menu_wms_wave_config_root"
+        action="action_wms_wave_policy_what_if" sequence="20" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_ai_logs_config_root" name="Logs" parent="menu_wms_ai_config_root" sequence="15"
+        action="action_wms_wave_audit_log"
+        groups="base.group_system,stock.group_stock_manager,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_suggestion_audit_logs_config" name="Suggestion Audit Logs" parent="menu_wms_ai_logs_config_root"
+        action="action_wms_wave_audit_log" sequence="10"
+        groups="base.group_system,stock.group_stock_manager,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+
+    <menuitem id="menu_wms_batch_suggestion_policy" name="Policies" parent="menu_wms_batch_config_root"
+        action="action_wms_batch_policy" sequence="10" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wave_supervisor,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_batch_auto_generate_cron" name="Batch Auto Generate Cron" parent="menu_wms_batch_config_root"
+        action="action_wms_ai_batch_auto_generate_cron" sequence="15" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+    <menuitem id="menu_wms_batch_what_if" name="What-If Simulation" parent="menu_wms_batch_config_root"
+        action="action_wms_batch_policy_what_if" sequence="20" groups="base.group_system,wms_ai_wave_batch.group_wms_ai_wms_admin,wms_ai_wave_batch.group_wms_ai_governance_admin"/>
+</odoo>
